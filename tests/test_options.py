@@ -1199,6 +1199,17 @@ def test_missing_envvar_sequence(runner, envvar, expected):
     assert f"Error: Missing option {expected}." in result.output
 
 
+def test_missing_envvar_auto_prefix_error(runner):
+    @click.command(context_settings={"auto_envvar_prefix": "WEATHER"})
+    @click.option("--units", show_envvar=True, required=True)
+    def cmd(units):
+        pass
+
+    result = runner.invoke(cmd)
+    assert result.exit_code == 2
+    assert "Error: Missing option '--units' (env var: 'WEATHER_UNITS')." in result.output
+
+
 def test_case_insensitive_choice(runner):
     @click.command()
     @click.option("--foo", type=click.Choice(["Orange", "Apple"], case_sensitive=False))
